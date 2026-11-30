@@ -55,6 +55,11 @@ public class PassageiroController {
     @PostMapping("/salvar")
     public String salvar(@ModelAttribute Passageiro passageiro, Model model, RedirectAttributes ra) {
         ResultadoSalvar resultado = passageiroService.salvar(passageiro);
+        if (resultado == ResultadoSalvar.CPF_INVALIDO) {
+            model.addAttribute("erro", "Informe um CPF válido.");
+            model.addAttribute("passageiro", passageiro);
+            return "passageiros/form";
+        }
         if (resultado == ResultadoSalvar.CPF_DUPLICADO || resultado == ResultadoSalvar.EMAIL_DUPLICADO) {
             model.addAttribute("erro", resultado == ResultadoSalvar.CPF_DUPLICADO
                     ? "Já existe um passageiro com este CPF."
