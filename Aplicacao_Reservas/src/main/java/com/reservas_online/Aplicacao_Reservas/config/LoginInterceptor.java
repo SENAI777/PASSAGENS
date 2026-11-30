@@ -13,11 +13,15 @@ public class LoginInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request,
                              HttpServletResponse response,
                              Object handler) throws Exception {
-        if (request.getSession(false) == null
-                || request.getSession(false).getAttribute("usuarioLogado") == null) {
+        if (!isLogged(request)) {
             response.sendRedirect("/login");
             return false;
         }
         return true;
+    }
+
+    private boolean isLogged(HttpServletRequest request) {
+        var session = request.getSession(false);
+        return session != null && session.getAttribute("usuarioLogado") != null;
     }
 }

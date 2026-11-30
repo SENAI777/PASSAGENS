@@ -13,6 +13,9 @@ public class WebConfig implements WebMvcConfigurer {
         this.loginInterceptor = loginInterceptor;
     }
 
+    /**
+     * Registra o interceptor de login nas rotas que exigem autenticacao.
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginInterceptor)

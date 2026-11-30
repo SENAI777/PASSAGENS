@@ -26,10 +26,10 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public String entrar(@RequestParam String usuario,
-                         @RequestParam String senha,
-                         HttpSession session,
-                         RedirectAttributes ra) {
+    public String postLogin(@RequestParam String usuario,
+                            @RequestParam String senha,
+                            HttpSession session,
+                            RedirectAttributes ra) {
         var autenticado = loginService.autenticar(usuario, senha);
         if (autenticado.isEmpty()) {
             ra.addFlashAttribute("erro", "Usuário ou senha inválidos.");
@@ -43,7 +43,7 @@ public class LoginController {
     }
 
     @PostMapping("/logout")
-    public String sair(HttpSession session) {
+    public String doLogout(HttpSession session) {
         session.invalidate();
         return "redirect:/login";
     }

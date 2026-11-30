@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.reservas_online.Aplicacao_Reservas.model.Usuario;
 import com.reservas_online.Aplicacao_Reservas.repository.UsuarioRepository;
+import com.reservas_online.Aplicacao_Reservas.util.CpfUtil;
 
 @Service
 public class UsuarioService {
@@ -30,12 +31,15 @@ public class UsuarioService {
 
     @Transactional
     public ResultadoSalvar salvar(Usuario usuario) {
-        usuario.setCpf(normalizarCpf(usuario.getCpf()));
+        usuario.setCpf(CpfUtil.normalizeCpf(usuario.getCpf()));
 
         if (usuario.getCpf() == null || usuario.getCpf().isBlank()
                 || usuario.getNome() == null || usuario.getNome().isBlank()
                 || usuario.getSenha() == null || usuario.getSenha().isBlank()) {
             return ResultadoSalvar.DADOS_INVALIDOS;
+        }
+        if (!CpfUtil.isValid(usuario.getCpf())) {
+            return ResultadoSalvar.CPF_INVALIDO;
         }
 
         Long id = usuario.getId();
@@ -63,12 +67,13 @@ public class UsuarioService {
     }
 
     public static String normalizarCpf(String cpf) {
-        return cpf == null ? null : cpf.replaceAll("[^0-9]", "");
+        return CpfUtil.normalizeCpf(cpf);
     }
 
     public enum ResultadoSalvar {
         SALVO,
         CPF_DUPLICADO,
+        CPF_INVALIDO,
         DADOS_INVALIDOS
     }
 }

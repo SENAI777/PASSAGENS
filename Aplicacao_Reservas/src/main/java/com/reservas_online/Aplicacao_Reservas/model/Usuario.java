@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * Representa um usuario autorizado a acessar o sistema.
+ */
 @Entity
 @Table(name = "usuario")
 public class Usuario {

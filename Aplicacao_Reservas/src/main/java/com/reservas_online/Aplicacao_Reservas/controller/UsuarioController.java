@@ -27,7 +27,7 @@ public class UsuarioController {
 
     @GetMapping
     public String listar(HttpSession session, Model model) {
-        if (!ehAdmin(session)) {
+        if (!isAdmin(session)) {
             return "redirect:/";
         }
         model.addAttribute("usuarios", usuarioService.listar());
@@ -36,7 +36,7 @@ public class UsuarioController {
 
     @GetMapping("/novo")
     public String novo(HttpSession session, Model model) {
-        if (!ehAdmin(session)) {
+        if (!isAdmin(session)) {
             return "redirect:/";
         }
         model.addAttribute("usuario", new Usuario());
@@ -45,7 +45,7 @@ public class UsuarioController {
 
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Long id, HttpSession session, Model model, RedirectAttributes ra) {
-        if (!ehAdmin(session)) {
+        if (!isAdmin(session)) {
             return "redirect:/";
         }
         return usuarioService.buscarPorId(id)
@@ -64,7 +64,7 @@ public class UsuarioController {
                          HttpSession session,
                          Model model,
                          RedirectAttributes ra) {
-        if (!ehAdmin(session)) {
+        if (!isAdmin(session)) {
             return "redirect:/";
         }
 
@@ -79,6 +79,11 @@ public class UsuarioController {
             model.addAttribute("usuario", usuario);
             return "usuarios/form";
         }
+        if (resultado == ResultadoSalvar.CPF_INVALIDO) {
+            model.addAttribute("erro", "Informe um CPF válido.");
+            model.addAttribute("usuario", usuario);
+            return "usuarios/form";
+        }
 
         ra.addFlashAttribute("sucesso", "Usuário salvo com sucesso.");
         return "redirect:/usuarios";
@@ -86,7 +91,7 @@ public class UsuarioController {
 
     @PostMapping("/excluir/{id}")
     public String excluir(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
-        if (!ehAdmin(session)) {
+        if (!isAdmin(session)) {
             return "redirect:/";
         }
         if (!usuarioService.excluir(id)) {
@@ -97,7 +102,7 @@ public class UsuarioController {
         return "redirect:/usuarios";
     }
 
-    private boolean ehAdmin(HttpSession session) {
+    private boolean isAdmin(HttpSession session) {
         return Boolean.TRUE.equals(session.getAttribute("usuarioEhAdmin"));
     }
 }
