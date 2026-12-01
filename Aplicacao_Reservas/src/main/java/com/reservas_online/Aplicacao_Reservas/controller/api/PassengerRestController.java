@@ -20,73 +20,76 @@ import com.reservas_online.Aplicacao_Reservas.service.PassageiroService;
 import com.reservas_online.Aplicacao_Reservas.service.PassageiroService.ResultadoSalvar;
 
 @RestController
-@RequestMapping("/api/passageiros")
-public class PassageiroRestController {
+@RequestMapping("/api/passengers")
+public class PassengerRestController {
 
     private final PassageiroService passageiroService;
 
-    public PassageiroRestController(PassageiroService passageiroService) {
+    public PassengerRestController(PassageiroService passageiroService) {
         this.passageiroService = passageiroService;
     }
 
     @GetMapping
-    public List<Passageiro> listar() {
+    public List<Passageiro> list() {
         return passageiroService.listar();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Passageiro> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<?> getById(@PathVariable Long id) {
         return passageiroService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "Passenger not found.")));
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(@RequestBody Passageiro passageiro) {
-        ResultadoSalvar resultado = passageiroService.salvar(passageiro);
+    public ResponseEntity<?> create(@RequestBody Passageiro passenger) {
+        ResultadoSalvar resultado = passageiroService.salvar(passenger);
         if (resultado == ResultadoSalvar.CPF_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Já existe um passageiro cadastrado com este CPF."));
+                    .body(Map.of("error", "A passenger with this CPF already exists."));
         }
         if (resultado == ResultadoSalvar.EMAIL_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Já existe um passageiro cadastrado com este e-mail."));
+                    .body(Map.of("error", "A passenger with this email already exists."));
         }
 
-        URI location = URI.create("/api/passageiros/" + passageiro.getCodPassageiro());
-        return ResponseEntity.created(location).body(passageiro);
+        URI location = URI.create("/api/passengers/" + passenger.getCodPassageiro());
+        return ResponseEntity.created(location).body(passenger);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable Long id, @RequestBody Passageiro passageiro) {
+    public ResponseEntity<?> updatePassenger(@PathVariable Long id, @RequestBody Passageiro passenger) {
         if (passageiroService.buscarPorId(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Passenger not found."));
         }
 
-        passageiro.setCodPassageiro(id);
-        ResultadoSalvar resultado = passageiroService.salvar(passageiro);
+        passenger.setCodPassageiro(id);
+        ResultadoSalvar resultado = passageiroService.salvar(passenger);
 
         if (resultado == ResultadoSalvar.CPF_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Já existe outro passageiro com este CPF."));
+                    .body(Map.of("error", "Another passenger with this CPF already exists."));
         }
         if (resultado == ResultadoSalvar.EMAIL_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Já existe outro passageiro com este e-mail."));
+                    .body(Map.of("error", "Another passenger with this email already exists."));
         }
 
-        return ResponseEntity.ok(passageiro);
+        return ResponseEntity.ok(passenger);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Long id) {
+    public ResponseEntity<?> delete(@PathVariable Long id) {
         if (passageiroService.buscarPorId(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Passenger not found."));
         }
 
         if (!passageiroService.excluir(id)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Não é possível excluir: o passageiro possui reservas associadas."));
+                    .body(Map.of("error", "Cannot delete: passenger has active reservations."));
         }
 
         return ResponseEntity.noContent().build();
