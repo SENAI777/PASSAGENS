@@ -45,6 +45,10 @@ public class PassengerRestController {
     @PostMapping
     public ResponseEntity<?> create(@RequestBody Passageiro passenger) {
         ResultadoSalvar resultado = passageiroService.salvar(passenger);
+        if (resultado == ResultadoSalvar.CPF_INVALIDO) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "The provided CPF is invalid."));
+        }
         if (resultado == ResultadoSalvar.CPF_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "A passenger with this CPF already exists."));
@@ -68,6 +72,10 @@ public class PassengerRestController {
         passenger.setCodPassageiro(id);
         ResultadoSalvar resultado = passageiroService.salvar(passenger);
 
+        if (resultado == ResultadoSalvar.CPF_INVALIDO) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "The provided CPF is invalid."));
+        }
         if (resultado == ResultadoSalvar.CPF_DUPLICADO) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Another passenger with this CPF already exists."));
