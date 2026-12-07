@@ -1,0 +1,5 @@
+com\reservas_online\Aplicacao_Reservas\CpfUtilTests.class
+com\reservas_online\Aplicacao_Reservas\AplicacaoReservasApplicationTests.class
+com\reservas_online\Aplicacao_Reservas\EmailReservaTests.class
+com\reservas_online\Aplicacao_Reservas\TokenAutenticacaoServiceTests.class
+com\reservas_online\Aplicacao_Reservas\ReservaRepositoryTests.class
