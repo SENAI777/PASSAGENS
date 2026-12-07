@@ -20,64 +20,67 @@ import com.reservas_online.Aplicacao_Reservas.service.VooService;
 import com.reservas_online.Aplicacao_Reservas.service.VooService.ResultadoSalvar;
 
 @RestController
-@RequestMapping("/api/voos")
-public class VooRestController {
+@RequestMapping("/api/flights")
+public class FlightRestController {
 
     private final VooService vooService;
 
-    public VooRestController(VooService vooService) {
+    public FlightRestController(VooService vooService) {
         this.vooService = vooService;
     }
 
     @GetMapping
-    public List<Voo> listar() {
+    public List<Voo> list() {
         return vooService.listar().voos();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Voo> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<?> getById(@PathVariable Long id) {
         return vooService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "Flight not found.")));
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(@RequestBody Voo voo) {
-        ResultadoSalvar resultado = vooService.salvar(voo);
+    public ResponseEntity<?> create(@RequestBody Voo flight) {
+        ResultadoSalvar resultado = vooService.salvar(flight);
         if (resultado == ResultadoSalvar.ORIGEM_E_DESTINO_IGUAIS) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("erro", "A origem e o destino precisam ser diferentes."));
+                    .body(Map.of("error", "Origin and destination must be different."));
         }
 
-        URI location = URI.create("/api/voos/" + voo.getCodVoo());
-        return ResponseEntity.created(location).body(voo);
+        URI location = URI.create("/api/flights/" + flight.getCodVoo());
+        return ResponseEntity.created(location).body(flight);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable Long id, @RequestBody Voo voo) {
+    public ResponseEntity<?> updateFlight(@PathVariable Long id, @RequestBody Voo flight) {
         if (vooService.buscarPorId(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Flight not found."));
         }
 
-        voo.setCodVoo(id);
-        ResultadoSalvar resultado = vooService.salvar(voo);
+        flight.setCodVoo(id);
+        ResultadoSalvar resultado = vooService.salvar(flight);
         if (resultado == ResultadoSalvar.ORIGEM_E_DESTINO_IGUAIS) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("erro", "A origem e o destino precisam ser diferentes."));
+                    .body(Map.of("error", "Origin and destination must be different."));
         }
 
-        return ResponseEntity.ok(voo);
+        return ResponseEntity.ok(flight);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluir(@PathVariable Long id) {
+    public ResponseEntity<?> delete(@PathVariable Long id) {
         if (vooService.buscarPorId(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Flight not found."));
         }
 
         if (!vooService.excluir(id)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("erro", "Não é possível excluir: o voo possui reservas associadas."));
+                    .body(Map.of("error", "Cannot delete: flight has active reservations."));
         }
 
         return ResponseEntity.noContent().build();

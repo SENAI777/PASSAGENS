@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.reservas_online.Aplicacao_Reservas.model.Passageiro;
 import com.reservas_online.Aplicacao_Reservas.repository.PassageiroRepository;
 import com.reservas_online.Aplicacao_Reservas.repository.ReservaRepository;
+import com.reservas_online.Aplicacao_Reservas.util.CpfUtil;
 
 @Service
 public class PassageiroService {
@@ -33,6 +34,10 @@ public class PassageiroService {
 
     @Transactional
     public ResultadoSalvar salvar(Passageiro passageiro) {
+        passageiro.setCpf(CpfUtil.normalizeCpf(passageiro.getCpf()));
+        if (!CpfUtil.isValid(passageiro.getCpf())) {
+            return ResultadoSalvar.CPF_INVALIDO;
+        }
         Long id = passageiro.getCodPassageiro();
         boolean cpfRepetido = id == null
                 ? passageiroRepository.existsByCpf(passageiro.getCpf())
@@ -62,9 +67,14 @@ public class PassageiroService {
         return true;
     }
 
+    public static String normalizarCpf(String cpf) {
+        return CpfUtil.normalizeCpf(cpf);
+    }
+
     public enum ResultadoSalvar {
         SALVO,
         CPF_DUPLICADO,
+        CPF_INVALIDO,
         EMAIL_DUPLICADO
     }
 }

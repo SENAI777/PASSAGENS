@@ -1,4 +1,4 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-    "java.jdt.ls.java.home": "C:\\Program Files\\JetBrains\\PyCharm 2026.1.2\\jbr"
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

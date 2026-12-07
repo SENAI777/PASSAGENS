@@ -12,3 +12,8 @@ spring:
     open-in-view: false
   mail:
     host: localhost   # nenhum e-mail é enviado de verdade nos testes
+
+management:
+  health:
+    mail:
+      enabled: false

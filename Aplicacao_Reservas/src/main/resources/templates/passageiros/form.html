@@ -17,7 +17,8 @@
         </label>
 
         <label>CPF
-            <input type="text" th:field="*{cpf}" placeholder="000.000.000-00" maxlength="14" required>
+            <input id="cpf" type="text" th:field="*{cpf}" placeholder="000.000.000-00"
+                   maxlength="14" inputmode="numeric" required>
         </label>
 
         <label>Idade
@@ -34,5 +35,6 @@
         </div>
     </form>
 </main>
+<script th:src="@{/js/cpf.js}" defer></script>
 </body>
 </html>
